@@ -2,6 +2,7 @@
 node_modules/**
 src/**
 webview/**
+samples/**
 build.mjs
 tsconfig.json
 .gitignore

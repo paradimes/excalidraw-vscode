@@ -1,10 +1,21 @@
 import * as esbuild from "esbuild";
-import { rmSync, mkdirSync } from "node:fs";
+import { rmSync, mkdirSync, cpSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
 const watch = process.argv.includes("--watch");
+const root = dirname(fileURLToPath(import.meta.url));
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
+
+// Vendor Excalidraw's runtime assets (fonts, locales, vendor chunks) so the
+// webview has zero external dependencies.
+// Excalidraw's runtime appends `excalidraw-assets/<file>` to EXCALIDRAW_ASSET_PATH,
+// so the folder name must be preserved in the destination.
+const assetSrc = join(root, "node_modules/@excalidraw/excalidraw/dist/excalidraw-assets");
+const assetDest = join(root, "dist/assets/excalidraw-assets");
+cpSync(assetSrc, assetDest, { recursive: true });
 
 const extensionConfig = {
   entryPoints: ["src/extension.ts"],
@@ -27,7 +38,6 @@ const webviewConfig = {
   target: "es2020",
   sourcemap: true,
   logLevel: "info",
-  loader: { ".woff2": "dataurl", ".woff": "dataurl", ".ttf": "dataurl", ".png": "dataurl", ".svg": "dataurl" },
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
     "process.env.IS_PREACT": JSON.stringify("false"),

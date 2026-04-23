@@ -34,16 +34,26 @@ class ExcalidrawEditorProvider implements vscode.CustomTextEditorProvider {
       webview.postMessage({ type: "load", text });
     };
 
+    const pushTheme = () => {
+      webview.postMessage({ type: "theme", theme: currentTheme() });
+    };
+
     const changeSub = vscode.workspace.onDidChangeTextDocument((e) => {
       if (e.document.uri.toString() !== document.uri.toString()) return;
       if (e.document.getText() === lastPushedText) return;
       pushDocument();
     });
 
-    webviewPanel.onDidDispose(() => changeSub.dispose());
+    const themeSub = vscode.window.onDidChangeActiveColorTheme(() => pushTheme());
+
+    webviewPanel.onDidDispose(() => {
+      changeSub.dispose();
+      themeSub.dispose();
+    });
 
     webview.onDidReceiveMessage(async (msg: { type: string; text?: string }) => {
       if (msg.type === "ready") {
+        pushTheme();
         pushDocument();
         return;
       }
@@ -65,14 +75,18 @@ class ExcalidrawEditorProvider implements vscode.CustomTextEditorProvider {
     const scriptUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this.context.extensionUri, "dist", "webview.js")
     );
+    const assetsUriRaw = webview
+      .asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, "dist", "assets"))
+      .toString();
+    const assetPath = assetsUriRaw.endsWith("/") ? assetsUriRaw : assetsUriRaw + "/";
     const nonce = getNonce();
     const csp = [
       `default-src 'none'`,
       `img-src ${webview.cspSource} https: data: blob:`,
-      `font-src ${webview.cspSource} https: data:`,
+      `font-src ${webview.cspSource} data:`,
       `style-src ${webview.cspSource} 'unsafe-inline'`,
       `script-src 'nonce-${nonce}' ${webview.cspSource} 'unsafe-eval'`,
-      `connect-src ${webview.cspSource} https: data: blob:`,
+      `connect-src ${webview.cspSource} data: blob:`,
       `worker-src ${webview.cspSource} blob:`,
     ].join("; ");
     return `<!DOCTYPE html>
@@ -89,11 +103,18 @@ class ExcalidrawEditorProvider implements vscode.CustomTextEditorProvider {
   </head>
   <body>
     <div id="root"></div>
-    <script nonce="${nonce}">window.EXCALIDRAW_ASSET_PATH = "https://esm.sh/@excalidraw/excalidraw@0.17.6/dist/";</script>
+    <script nonce="${nonce}">window.EXCALIDRAW_ASSET_PATH = "${assetPath}";</script>
     <script nonce="${nonce}" src="${scriptUri}"></script>
   </body>
 </html>`;
   }
+}
+
+function currentTheme(): "light" | "dark" {
+  const kind = vscode.window.activeColorTheme.kind;
+  return kind === vscode.ColorThemeKind.Dark || kind === vscode.ColorThemeKind.HighContrast
+    ? "dark"
+    : "light";
 }
 
 function getNonce(): string {

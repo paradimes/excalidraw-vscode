@@ -2,7 +2,7 @@
   "name": "excalidraw-vscode",
   "displayName": "Excalidraw",
   "description": "Open and edit .excalidraw files inside VS Code.",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "private": true,
   "publisher": "anas",
   "engines": { "vscode": "^1.85.0" },

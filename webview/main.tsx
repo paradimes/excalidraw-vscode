@@ -48,6 +48,7 @@ function serialize(data: FileData): string {
 function App() {
   const [initialText, setInitialText] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const latestRef = useRef<{ elements: unknown[]; appState: Record<string, unknown>; files: Record<string, unknown> }>({
     elements: [],
     appState: {},
@@ -58,7 +59,7 @@ function App() {
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      const msg = event.data as { type: string; text?: string };
+      const msg = event.data as { type: string; text?: string; theme?: "light" | "dark" };
       if (msg?.type === "load" && typeof msg.text === "string") {
         suppressOnChangeUntil.current = Date.now() + 300;
         if (initialText === null) {
@@ -67,6 +68,8 @@ function App() {
           setInitialText(msg.text);
           setReloadKey((k) => k + 1);
         }
+      } else if (msg?.type === "theme" && (msg.theme === "light" || msg.theme === "dark")) {
+        setTheme(msg.theme);
       }
     };
     window.addEventListener("message", handler);
@@ -119,6 +122,7 @@ function App() {
         key={reloadKey}
         initialData={initialData as any}
         onChange={handleChange as any}
+        theme={theme}
       />
     </div>
   );
