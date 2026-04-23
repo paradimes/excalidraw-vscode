@@ -1,0 +1,45 @@
+{
+  "name": "excalidraw-vscode",
+  "displayName": "Excalidraw",
+  "description": "Open and edit .excalidraw files inside VS Code.",
+  "version": "0.0.1",
+  "private": true,
+  "publisher": "anas",
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "excalidraw.editor",
+        "displayName": "Excalidraw",
+        "selector": [
+          { "filenamePattern": "*.excalidraw" },
+          { "filenamePattern": "*.excalidraw.json" },
+          { "filenamePattern": "*.excalidraw.svg" },
+          { "filenamePattern": "*.excalidraw.png" }
+        ],
+        "priority": "default"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.17.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}
