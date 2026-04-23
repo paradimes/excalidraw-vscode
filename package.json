@@ -26,7 +26,8 @@
   "scripts": {
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
-    "package": "vsce package --no-dependencies"
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "reinstall": "npm run build && rm -f excalidraw-vscode-*.vsix && npm run package && code --install-extension excalidraw-vscode-*.vsix --force"
   },
   "devDependencies": {
     "@types/node": "^20.12.0",
